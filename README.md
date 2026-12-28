@@ -6,7 +6,7 @@ OpenUSD compiled into a RISC-V sandbox guest that opens a stage from bytes, with
 
 `usd.elf` opens a `.usdz` package the host hands over in memory, with no filesystem, and answers with packed arrays of its meshes, skeletons, skins, animations, materials, textures and curves; it also writes curves and skeletal clips back out. `usd_probe.elf` is the smaller guest that reads a stage from bytes and checksums its meshes.
 
-## Building and running
+## Build and run
 
 `transport-meshing-pen` builds both guests from a goal-manifest checkout, where this repository finds the repositories it builds against as siblings. The build needs a static RISC-V build of the organisation's OpenUSD fork.
 
@@ -22,6 +22,10 @@ A document that is a tree of files (a root layer, its sublayers and its textures
 A relative reference such as `../textures/x.png` in `layers/Materials.usda` resolves against the layer that holds it. A `.usdz` still opens through `usd_open`.
 
 `elixir tests/run_stream_loose.exs <godot double editor> <project dir> <new usd.elf> [<old usd.elf>]` streams `tests/loose` and checks what the guest reads. The old ELF, which has no streaming calls, must fail the check.
+
+## Status
+
+The `ci` workflow builds `usd.elf` and streams a loose document through it.
 
 ## Licence
 
