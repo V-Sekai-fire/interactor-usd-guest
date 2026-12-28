@@ -46,12 +46,12 @@ jobs:
           path: weft/3-interactor/usd-guest
       - uses: actions/checkout@v4
         with:
-          repository: V-Sekai-fire/contract-guest-runtime
+          repository: V-Sekai-fire/contract-runtime-guest
           ref: ${{ env.GUEST_RUNTIME_SHA }}
           path: weft/2-contract/guest-runtime
       - uses: actions/checkout@v4
         with:
-          repository: V-Sekai-fire/contract-guest-common
+          repository: V-Sekai-fire/contract-common-guest
           ref: ${{ env.GUEST_COMMON_SHA }}
           path: weft/2-contract/guest-common
       - uses: actions/checkout@v4
