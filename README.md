@@ -8,6 +8,12 @@ OpenUSD compiled into a RISC-V sandbox guest that opens a stage from bytes, with
 
 ## Build and run
 
+```sh
+tools/build.sh --out build
+```
+
+This writes the ELF with a list of the commits it was built against and the licences of what is linked into it. It finds `contract-runtime-guest` and `repository-riscv64-sysroot` through `GUEST_RUNTIME_ROOT` and `RISCV64_SYSROOT`, or under `WEFT_ROOT`, the goal manifest's workspace. The first build also builds OpenUSD and oneTBB for riscv64, which takes long; `USD_BUILD_DIR` keeps them.
+
 `transport-meshing-pen` builds both guests from a goal-manifest checkout, where this repository finds the repositories it builds against as siblings. The build needs a static RISC-V build of the organisation's OpenUSD fork.
 
 ## Opening a loose document
@@ -25,7 +31,7 @@ A relative reference such as `../textures/x.png` in `layers/Materials.usda` reso
 
 ## Status
 
-The `ci` workflow builds `usd.elf` and streams a loose document through it.
+The `ci` workflow builds `usd.elf` and streams a loose document through it, then releases it from `main`.
 
 ## Licence
 

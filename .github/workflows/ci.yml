@@ -86,7 +86,10 @@ jobs:
           key: usd-rv64-${{ runner.os }}-${{ hashFiles('weft/3-interactor/usd-guest/tools/build_usd_rv64.exs', 'weft/3-interactor/usd-guest/pixi.lock') }}
       - name: Build usd.elf
         working-directory: weft/3-interactor/usd-guest
-        run: elixir tools/build_usd_rv64.exs "${{ github.workspace }}/weft" "$OUT"
+        env:
+          WEFT_ROOT: ${{ github.workspace }}/weft
+          USD_BUILD_DIR: ${{ env.OUT }}
+        run: tools/build.sh --out "$RUNNER_TEMP/out"
       - name: Save the OpenUSD and oneTBB builds
         if: always() && steps.usd-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -112,6 +115,13 @@ jobs:
         with:
           name: usd-elf-${{ github.sha }}
           path: weft/3-interactor/usd-guest/tools/standalone/usd.elf
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guest-elf-double-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/out/*.elf
+            ${{ runner.temp }}/out/*.elf.*.txt
           if-no-files-found: error
 
   stream:
@@ -152,3 +162,22 @@ jobs:
         run: |
           rm -rf "$RUNNER_TEMP/broken" && cp -R tests/loose "$RUNNER_TEMP/broken" && rm "$RUNNER_TEMP/broken/layers/Materials.usda"
           ! LOOSE_DIR="$RUNNER_TEMP/broken" elixir tests/run_stream_loose.exs "$PWD/godot-host/godot.linuxbsd.editor.double.x86_64" "$RUNNER_TEMP/proj" "$PWD/elf/usd.elf"
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [fixture, build, stream]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: guest-elf-*-${{ github.sha }}
+          path: elfs
+          merge-multiple: true
+      - name: The release, tagged with the commit's Go pseudo-version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/release.sh elfs
